@@ -24,7 +24,18 @@ def profit_winner():
     if len(winners) > 1:
         return f"Tie: {', '.join(winners)} each made ₹{highest}."
     return f"{winners[0]} made the most profit: ₹{highest}."
-def ask_gemini(question):
+def get_product_profit(product_name):
+    path = Path(__file__).with_name("sales.csv")
+    with path.open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            if row["product"] == product_name:
+                cost = row["total_cost"].strip()
+                if not cost:
+                    return None
+                revenue = int(row["units_sold"]) * int(row["unit_price"])
+                return revenue - int(cost)
+    return None
+def ask_gemini(question, policy_note=None):
     import subprocess
     from google import genai
     from google.genai import errors
@@ -45,6 +56,12 @@ def ask_gemini(question):
         )
 
     prompt = f"Answer only from this data. Say what is missing if needed.\n{data}\nQuestion: {question}"
+    if policy_note is not None:
+        prompt = (
+            "Answer using only the policy note below. "
+            "If the note doesn't contain the answer, say the information is missing.\n"
+            f"Policy note: {policy_note}\nQuestion: {question}"
+        )
     client = genai.Client(api_key=result.stdout.strip())
     try:
         reply = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
