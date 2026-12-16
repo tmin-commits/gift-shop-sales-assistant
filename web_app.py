@@ -17,7 +17,7 @@ if st.button("Ask") and question.strip():
             filename, note = result
             st.write(f"Source: {filename}")
             st.write(ask_gemini(question, policy_note=note))
-    if "profit" in q and any(w in q for w in ("more", "most", "higher", "highest", "compare")):
+    elif "profit" in q and any(w in q for w in ("more", "most", "higher", "highest", "compare")):
         st.write(profit_winner())
     elif "profit" in q and ("photo magazine" in q or "gift hamper" in q):
         if "gift hamper" in q:
